@@ -111,6 +111,14 @@ tr:
     smart_fills:
       create:
         failed: Harcama geçmişi şu anda analiz edilemedi. Form, işlemin kendi değerlerini korudu.
+        waiting: Faturanın ayrıntılarını önermek için bu ödemenin geçmişi okunuyor.
+        worker_unhealthy: Yapay zeka işlerini çalıştıran arka plan çalışanı kapalı veya işleri birikmiş olabilir.
+      stop: Durdur
+      result:
+        failed: Bu ödemenin geçmişi şu anda analiz edilemedi. İşlemin kendi değerleri olduğu gibi duruyor.
+        stopped: Durduruldu. Model bu isteği yine de tamamlayabilir; burada hiçbir şey değişmeyecek.
+        no_changes: Analiz, bu ödeme için herhangi bir değişiklik önermeden tamamlandı.
+        access_revoked: Bu işlem artık mevcut değil, bu yüzden önerisi gösterilemiyor.
     pick_entry:
       title: Başlangıç için bir işlem bulun
       income_title: Başlangıç için bir para girişi bulun

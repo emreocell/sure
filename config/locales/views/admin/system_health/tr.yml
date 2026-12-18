@@ -69,6 +69,7 @@ tr:
           queue: Kuyruk
           size: Boyut
           latency: Gecikme
+          undelivered_ai_runs: Yeniden teslim bekleyen yapay zeka çalıştırmaları
         values:
           healthy: Sağlıklı
           unhealthy: Sorunlu

@@ -13,6 +13,7 @@ tr:
       already_running: İyileştirme zaten devam ediyor. Lütfen bitmesini bekleyin.
       success: Sağlayıcı satıcı iyileştirmesi başlatıldı. Satıcılar kısa süre içinde
         iyileştirilecek ve kopyalar birleştirilecek.
+      enqueue_failed: İyileştirme başlatılamadı. Lütfen birazdan tekrar deneyin.
     family_merchant:
       delete: Sil
       edit: Düzenle

@@ -303,7 +303,7 @@ tr:
       document_too_large: Belge dosyası çok büyük. Maksimum boyut %{max_size}MB'dir.
       document_upload_failed: Belgeyi vektör deposuna yükleyemedik. Lütfen tekrar
         deneyin.
-      document_uploaded: Belge başarıyla yüklendi.
+      document_uploaded: Yüklendi; dizinlendikten sonra aranabilir olacak.
       duplicate_pdf_unavailable: Bu PDF, erişemediğiniz bir ekstre olarak zaten kaydedilmiş.
       file_too_large: Dosya çok büyük. Maksimum boyut %{max_size}MB'dir.
       invalid_document_file_type: Aktif vektör deposu için geçersiz belge dosya türü.
@@ -356,6 +356,7 @@ tr:
       presumed_lost: Arka plan işinin kaybolduğu varsayıldığından başarısız olarak
         işaretlendi. İçe aktarılan veriler geri alındı — güvenle tekrar deneyebilirsiniz.
       interrupted: Arka plan çalışanı bu işlem bitmeden kesintiye uğradı. İçe aktarılan veriler geri alındı — güvenle yeniden deneyebilirsiniz.
+      blank_dates: Eklemeden önce her satır için bir tarih girin.
     failure:
       description: Lütfen dosya biçiminizi, olası hataları ve tüm zorunlu alanların
         doldurulduğunu kontrol edin, ardından geri dönüp tekrar deneyin.
@@ -400,6 +401,8 @@ tr:
       tab_financial_tools: Finansal Araçlar ve Dosyalar
       tab_raw_data: Ham Veri
       title: Yeni CSV İçe Aktarma
+      failed_documents_title: Bazı belgeler dizinlenemedi
+      failed_documents_description: Bu belgelerde arama yapılamıyor. Yeniden denemek için tekrar yükleyin.
     pdf_import:
       back_to_dashboard: Panele dön
       back_to_imports: İçe aktarmalara dön
@@ -450,9 +453,64 @@ tr:
       complete_fully_reconciled:
         one: Bu ekstredeki her işlem zaten hesabınızdaydı. %{count} işlem eşleştirildi ve mutabık olarak işaretlendi — içe aktarılacak bir şey yoktu.
         other: Bu ekstredeki her işlem zaten hesabınızdaydı. %{count} işlemin tamamı eşleştirildi ve mutabık olarak işaretlendi — içe aktarılacak bir şey yoktu.
+      errors:
+        unavailable:
+          default: Bu sunucuda kurulu hiçbir model bu PDF'i okuyamıyor.
+          not_configured: PDF içe aktarma için bir yapay zeka sağlayıcısı gerekir. Yöneticinizden bir sağlayıcı kurmasını isteyin.
+          capability_missing: Bu sunucuda kurulu yapay zeka modeli belge okuyamıyor.
+          no_text_layer: Bu PDF metin içermeyen bir tarama, bu yüzden metin olarak okunamaz. Burada kurulu bir model taranmış sayfaları okuyabiliyorsa Otomatik, Görseller veya OCR olarak okuyun.
+          needs_documents: Burada kurulu yapay zeka modeli bir PDF dosyasını doğrudan okuyamıyor. Bunun yerine metin veya görsel olarak okuyun.
+          needs_vision: Burada kurulu yapay zeka modeli sayfa görsellerini okuyamıyor. Bunun yerine metin olarak okuyun.
+          needs_ocr_route: Bu sunucuda kurulu bir OCR modeli yok.
+          too_large: Bu PDF, yapay zeka sağlayıcısının tek dosya olarak kabul ettiği boyutu aşıyor. Daha küçük dosyalara bölün veya bunun yerine metin ya da görsel olarak okuyun.
+          unreadable: Bu dosya PDF olarak açılamadı.
+          page_too_large: Bu PDF'teki bir sayfa görsel olarak okunamayacak kadar büyük. PDF'i daha küçük bir sayfa boyutuyla kaydedip tekrar yükleyin.
+          missing_binary: "Bu sunucu PDF sayfalarını görsele dönüştüremiyor: pdftoppm (poppler-utils) kurulu değil. Yöneticinizden kurmasını isteyin."
+          render_failed: Bu sunucu PDF'in sayfalarını görsele dönüştüremedi. Tekrar deneyin veya yöneticinizden günlükleri kontrol etmesini isteyin.
+          invalid_output: Burada kurulu yapay zeka modeli yanıt verdi, ancak Sure'un ekstre olarak okuyabileceği bir biçimde değil. Başka bir okuma yöntemi veya JSON talimatlarına uyan bir model deneyin.
+      read_as:
+        label: PDF'leri şu şekilde oku
+        options:
+          auto: Otomatik
+          pdf: PDF
+          images: Görseller
+          ocr: OCR
+          text: Metin
+        unavailable: "%{option} (%{reason})"
+        reasons:
+          needs_documents: PDF okuyabilen bir model gerekir
+          needs_vision: görsel okuyabilen bir model gerekir
+          needs_ocr_route: bir OCR modeli gerekir
+      reread:
+        label: Şu şekilde yeniden oku
+        submit: Yeniden oku
+        success: Ekstre yeniden okunuyor.
+        enqueue_failed: Yeniden okuma sıraya alınamadı, bu yüzden mevcut okuma korundu. Lütfen tekrar deneyin.
+        not_allowed: İşlemleri eklendikten sonra bu içe aktarma yeniden okunamaz.
+      review_flag:
+        title: Eklemeden önce bu işlemleri kontrol edin
+        description: Ekstre %{way} olarak okundu ve çıkarılan veriler bu kontrollerden geçemedi, bu yüzden bazı satırlar hatalı veya eksik olabilir.
+        checks:
+          balances: Ekstrenin açılış ve kapanış bakiyeleri bulunamadı, bu yüzden işlemler bunlarla karşılaştırılamadı.
+          reconciles: Açılış bakiyesine tüm işlemler eklendiğinde kapanış bakiyesi tutmuyor.
+          amounts_in_source: Bazı tutarlar ekstrenin metninde geçmiyor.
+          dates_anchored: Birçok tarih, tutarlarının yanında yazan tarihlerle eşleşmiyor.
+          complete: Bazı sayfalar okunamadı, bu yüzden işlemler eksik olabilir.
+        confirm_title: Kontrollerden geçemeyen işlemler eklensin mi?
+        confirm_body: Bazı satırlar hatalı veya eksik olabilir. Önce onları gözden geçirin ya da ekstreyi başka bir şekilde yeniden okuyun.
+        confirm_button: Yine de ekle
+      account_errors:
+        no_credit: Yapay zeka sağlayıcısı hesabında kredi kalmadı.
+        unauthorized: Yapay zeka sağlayıcısı API anahtarını reddetti.
+        rate_limited: Yapay zeka sağlayıcısı hesabın isteklerini sınırlıyor.
+        model_missing: Yapay zeka sağlayıcısında yapılandırılan model bulunmuyor.
+      stop: Durdur
+      stopped_title: İşleme durduruldu
     publish:
       max_rows_exceeded: İçe aktarmanız maksimum %{max} satır sayısını aşıyor.
       started: İçe aktarmanız arka planda başlatıldı.
+      enqueue_failed: İçe aktarma sıraya alınamadı. Hiçbir şey eklenmedi, lütfen tekrar deneyin.
+      already_claimed: Bu içe aktarma zaten işleniyor. Birazdan tekrar kontrol edin.
     ready:
       back_to_imports: İçe aktarmalara dön
       description: Bu içe aktarmayı tamamladığınızda hesabınıza eklenecek yeni öğelerin
@@ -523,6 +581,7 @@ tr:
           revert_failed: Geri alma başarısız
           reverting: Geri alınıyor
           uploading: Satırlar işleniyor
+          cancelled: Durduruldu
         type_labels:
           account_import: Hesap
           actual_import: Actual
