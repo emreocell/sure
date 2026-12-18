@@ -325,6 +325,39 @@ class McpControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "ping is answered with an empty result and the request id" do
+    with_mcp_env do
+      post "/mcp", params: jsonrpc_request("ping", nil, id: 2).to_json,
+           headers: mcp_headers(@token)
+
+      assert_response :ok
+      body = JSON.parse(response.body)
+      assert_equal 2, body["id"]
+      assert_equal({}, body["result"])
+      assert_nil body["error"]
+    end
+  end
+
+  test "ping within a session keeps the session headers" do
+    with_mcp_cache do
+      with_mcp_env do
+        post "/mcp", params: jsonrpc_request("initialize").to_json,
+             headers: mcp_headers(@token)
+        session_id = response.headers["Mcp-Session-Id"]
+
+        post "/mcp", params: jsonrpc_request("ping", nil, id: 3).to_json,
+             headers: mcp_headers(@token).merge(
+               "Mcp-Protocol-Version" => MCP_PROTOCOL_VERSION,
+               "Mcp-Session-Id" => session_id
+             )
+
+        assert_response :ok
+        assert_equal session_id, response.headers["Mcp-Session-Id"]
+        assert_equal({}, JSON.parse(response.body)["result"])
+      end
+    end
+  end
+
   # -- Notifications (requests without id) --
 
   test "notifications are accepted with 202 and no body, as MCP's Streamable HTTP transport requires" do

@@ -77,6 +77,10 @@ class McpController < ApplicationController
         handle_tools_list
       when "tools/call"
         handle_tools_call(request_id, params)
+      when "ping"
+        # MCP's ping utility: a receiver must answer promptly with an empty result.
+        # Clients send it to check a session is alive before a tools/call.
+        {}
       else
         render_jsonrpc_error(request_id, -32601, "Method not found: #{method}")
         nil
