@@ -1,0 +1,29 @@
+---
+tr:
+  ai:
+    availability:
+      capability_missing:
+        member: "%{feature} kullanılamıyor: yapılandırılan yapay zeka modellerinden hiçbiri bunu yapamıyor."
+      not_configured:
+        member: "%{feature} kullanılamıyor: bu sunucuda bunun için yapay zeka kurulmamış."
+      user_disabled:
+        member: "%{feature} için yapay zekanın açık olması gerekir. Yapay zeka asistanından açabilirsiniz."
+    consent_rows:
+      bill_setup: Faturalar
+      categorize: Kategoriler
+      chat: Sohbet
+      detect_merchants: Satıcılar
+      embed: Belgeler
+      extract_pdf: PDF içe aktarma
+    sends:
+      bill_configuration: Faturanın mevcut ayarları
+      category_names: Kategori adlarınız
+      chat_messages: Sohbet mesajlarınız
+      looked_up_financial_data: Asistanın yanıt vermek için baktığı finansal veriler
+      merchant_names: Satıcı adları
+      search_query: Arama metniniz
+      stored_document_text: Kasanızda saklanan ekstrelerin metni
+      transaction_amounts: İşlem tutarları
+      transaction_dates: İşlem tarihleri
+      transaction_names: İşlem adları
+      uploaded_document: Yüklediğiniz belge

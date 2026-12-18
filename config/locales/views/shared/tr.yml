@@ -55,3 +55,8 @@ tr:
         no_worker_processes: Bağlı bir Sidekiq çalışan süreci yok. Çalışan konteynerini veya systemd birimini başlatın.
         stale_heartbeat: Sidekiq çalışanı son zamanlarda canlılık sinyali (heartbeat) bildirmedi. Takılmış veya çökmüş olabilir.
         queue_backed_up: Kuyruktaki en eski iş, gecikme sınırını aşacak kadar bekliyor. Çalışan ayakta ancak geride kalıyor.
+    ai_turn_on:
+      button: Yapay zekayı aç
+      description: "%{feature} yapay zeka kullanıyor ve yapay zeka sizin için kapalı."
+    ai_suggestion_failure:
+      generation_failed: Analiz tamamlanamadı. Girdiğiniz bilgiler değişmedi.

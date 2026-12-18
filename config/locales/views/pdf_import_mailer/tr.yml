@@ -18,3 +18,5 @@ tr:
       transactions_note: Bu belge işlemler içeriyor gibi görünüyor. Şimdi bunları
         çıkarabilir ve inceleyebilirsiniz.
       view_import_button: İçe Aktarma Ayrıntılarını Görüntüle
+      review_flag_note: Çıkarılan işlemlerin bazıları kontrollerden geçemedi, bu yüzden bazı satırlar hatalı veya eksik olabilir. Eklemeden önce gözden geçirin.
+      unchecked_note: Ekstrenin açılış ve kapanış bakiyeleri bulunamadı, bu yüzden çıkarılan işlemler tam olarak kontrol edilemedi. Eklemeden önce gözden geçirin.

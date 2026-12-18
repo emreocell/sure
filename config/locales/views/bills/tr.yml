@@ -33,6 +33,14 @@ tr:
         autopay_off: Kapalı
         autopay_on: Açık
         apply: Seçilenleri uygula
+        stop: Durdur
+        stopped: Durduruldu. Model bu isteği yine de tamamlayabilir; burada hiçbir şey değişmeyecek.
+        back: Faturaya dön
+      create:
+        title: "%{name} için AI önerileri"
+        waiting: Yapılandırmasını kontrol etmek için bu faturanın ödeme geçmişi okunuyor.
+        worker_unhealthy: Yapay zeka işlerini çalıştıran arka plan çalışanı kapalı veya işleri birikmiş olabilir.
+        failed: Analiz başlatılamadı. Bu faturanın yapılandırmasına dokunulmadı.
     detail:
       current: Güncel
       next_payment: Sonraki ödeme
