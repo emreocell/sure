@@ -89,7 +89,7 @@ your own rules to handle.
 | `MONOBANK_INCLUDE_PENDING` | `1` | Import held transactions and badge them as pending. |
 | `MONOBANK_MAX_STATEMENT_REQUESTS_PER_SYNC` | `4` | Statement requests one sync may spend. Each costs about a minute. |
 | `MONOBANK_PENDING_LOOKBACK_DAYS` | `3` | Minimum period every sync re-reads. A hold older than this extends the window on its own. |
-| `MONOBANK_INITIAL_HISTORY_DAYS` | `31` | History a new connection reaches for when no start date is set. |
+| `MONOBANK_INITIAL_HISTORY_DAYS` | `31` | History a new connection reaches for when no start date is set. The walk stops where Monobank's own statement history ends, even if this reaches further. |
 | `MONOBANK_MIN_REQUEST_INTERVAL` | `60` | Seconds enforced between requests to the same endpoint. |
 | `MONOBANK_DEBUG_RAW` | unset | Log raw API payloads. Development only — the dump contains personal data. |
 

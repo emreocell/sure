@@ -277,6 +277,13 @@ class Provider::Monobank < Provider
       when 204
         {}
       when 400
+        # A statement window below the account's history depth is answered with
+        # {"errorDescription":"Value field 'to' out of bounds"}: there is nothing
+        # older to fetch, which the importer must tell apart from a broken request.
+        if history_out_of_bounds?(response)
+          raise Error.new("Monobank statement window is beyond the account's history", failure_code: :history_out_of_bounds)
+        end
+
         raise Error.new("Bad request to Monobank API (status=#{response.code})", failure_code: :bad_request)
       when 401
         raise Error.new("Invalid Monobank access token", failure_code: :unauthorized)
@@ -300,6 +307,13 @@ class Provider::Monobank < Provider
         )
         raise Error.new("Failed to fetch Monobank data", failure_code: :fetch_failed)
       end
+    end
+
+    def history_out_of_bounds?(response)
+      body = JSON.parse(response.body.to_s)
+      body.is_a?(Hash) && body["errorDescription"].to_s.match?(/out of bounds/i)
+    rescue JSON::ParserError
+      false
     end
 
     # Parses a JSON response body, raising a typed error on malformed JSON.

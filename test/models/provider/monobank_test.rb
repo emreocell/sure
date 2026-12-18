@@ -51,6 +51,28 @@ class Provider::MonobankTest < ActiveSupport::TestCase
     end
   end
 
+  test "tells a statement window beyond the history depth apart from other bad requests" do
+    {
+      { errorDescription: "Value field 'to' out of bounds" }.to_json => :history_out_of_bounds,
+      { errorDescription: "Missing required field 'from'" }.to_json => :bad_request,
+      "not json" => :bad_request
+    }.each do |body, failure_code|
+      Provider::Monobank.stub(:get, ->(_url, headers:, query: nil) {
+        FakeResponse.new(code: 400, message: "Bad Request", body: body)
+      }) do
+        error = assert_raises(Provider::Monobank::Error) do
+          Provider::Monobank.new("mono-token").get_statement(
+            account_id: "acc_1",
+            from: Time.at(1_600_000_000),
+            to: Time.at(1_602_000_000)
+          )
+        end
+
+        assert_equal failure_code, error.failure_code, "body: #{body}"
+      end
+    end
+  end
+
   # Transport failures are the ones the importer never sees in detail: it catches a
   # typed error and records the connection, but the HTTP status and the fact that the
   # body was unparseable only exist inside the client.

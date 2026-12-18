@@ -82,6 +82,11 @@ class MonobankItem::Importer
       @client_info_throttled = true
       nil
     rescue Provider::Monobank::Error => e
+      if e.failure_code == :history_out_of_bounds && direction == :backward
+        Rails.logger.info "MonobankItem::Importer - Monobank history ends before #{to.iso8601} for account #{monobank_account.id}"
+        return { success: false, history_end: true, transactions_count: 0 }
+      end
+
       mark_requires_update! if e.failure_code.in?([ :unauthorized, :access_forbidden ])
       Rails.logger.error "MonobankItem::Importer - Monobank API error: #{e.failure_code}"
       capture_sync_error("Failed to fetch client info", e, error_type: e.failure_code)
@@ -289,6 +294,13 @@ class MonobankItem::Importer
       # reach the caller instead, or the sync reports success while silently never
       # having fetched the configured history.
       return { transactions: [] } if result[:skipped]
+      if result[:history_end]
+        # Monobank keeps no statement this far back, so no later sync can fill the
+        # rest of the walk either. Close it at the configured start instead of asking
+        # for the same window, and failing, on every run.
+        monobank_account.history_synced_from = target_start
+        return { transactions: [] }
+      end
       return result unless result[:success]
 
       transactions = result[:transactions]
@@ -328,6 +340,11 @@ class MonobankItem::Importer
       capture_sync_error("Rate limited while fetching statement", e, monobank_account: monobank_account, level: "warn")
       { success: false, skipped: true, transactions_count: 0 }
     rescue Provider::Monobank::Error => e
+      if e.failure_code == :history_out_of_bounds && direction == :backward
+        Rails.logger.info "MonobankItem::Importer - Monobank history ends before #{to.iso8601} for account #{monobank_account.id}"
+        return { success: false, history_end: true, transactions_count: 0 }
+      end
+
       mark_requires_update!(monobank_account: monobank_account) if e.failure_code.in?([ :unauthorized, :access_forbidden ])
       Rails.logger.error "MonobankItem::Importer - Monobank API error for account #{monobank_account.id}: #{e.failure_code}"
       capture_sync_error("Failed to fetch statement", e, monobank_account: monobank_account, error_type: e.failure_code)

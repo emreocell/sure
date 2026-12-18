@@ -365,6 +365,29 @@ class MonobankItem::ImporterTest < ActiveSupport::TestCase
            "new activity already in hand must not be thrown away because the backfill failed"
   end
 
+  test "a history window beyond Monobank's depth ends the walk instead of failing the sync" do
+    MonobankItem::Importer.stubs(:max_statement_requests_per_sync).returns(2)
+    @monobank_item.update!(sync_start_date: 2000.days.ago.to_date)
+    @monobank_account.update!(history_synced_from: 1900.days.ago)
+    provider = FakeMonobankProvider.new(
+      statement_error: Provider::Monobank::Error.new("too old", failure_code: :history_out_of_bounds),
+      statement_error_after: 1
+    )
+
+    result = MonobankItem::Importer.new(@monobank_item, monobank_provider: provider).import
+
+    assert result[:success], "there is no older history to fetch, so the sync completes"
+    assert_equal 0, result[:transactions_failed]
+    @monobank_account.reload
+    assert @monobank_account.raw_transactions_payload.present?, "the forward window is still stored"
+    assert_equal 2000.days.ago.to_date.in_time_zone, @monobank_account.history_synced_from
+
+    provider.statement_calls.clear
+    MonobankItem::Importer.new(@monobank_item, monobank_provider: provider).import
+
+    assert_equal 1, provider.statement_calls.count, "the window below the history depth is not asked for again"
+  end
+
   test "a rate limit on the history window stays a success" do
     MonobankItem::Importer.stubs(:max_statement_requests_per_sync).returns(2)
     @monobank_item.update!(sync_start_date: 90.days.ago.to_date)
