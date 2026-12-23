@@ -478,13 +478,16 @@ class MercuryItem::Importer
     # one recorded since came from a newer request and stays visible. A success
     # with a token or endpoint the user has since replaced says nothing about the
     # current one either, so the warning stays until an import with it succeeds.
+    # Until the migration adds the stamp, nothing tells the two apart, so the
+    # warning stays; the stamp is stored to the microsecond, and so is compared.
     def clear_requires_update
       update_status_under_lock(:good) do |item|
         next unless item.requires_update?
         next unless fetched_with_current_credentials?(item)
-        next if stamped?(item) && item.requires_update_at && item.requires_update_at >= @import_started_at
+        next unless stamped?(item)
+        next if item.requires_update_at && item.requires_update_at >= @import_started_at.floor(6)
 
-        item.update!(status_attributes(item, status: :good, requires_update_at: nil))
+        item.update!(status: :good, requires_update_at: nil)
       end
     end
 

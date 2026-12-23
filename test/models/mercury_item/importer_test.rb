@@ -418,6 +418,32 @@ class MercuryItem::ImporterTest < ActiveSupport::TestCase
     MercuryItem.reset_column_information
   end
 
+  test "keeps requires_update on a worker that runs before the migration adds the stamp" do
+    @item.update!(status: :requires_update)
+    create_linked_account("acc_001")
+    @provider.stubs(:get_accounts).returns({ accounts: [ account_payload("acc_001", "Business Checking") ] })
+    connection = MercuryItem.connection
+    connection.remove_column :mercury_items, :requires_update_at
+    MercuryItem.reset_column_information
+
+    # Without the stamp, a newer rejection can't be told from an older one.
+    assert MercuryItem::Importer.new(MercuryItem.find(@item.id), mercury_provider: @provider).import[:success]
+    assert MercuryItem.find(@item.id).requires_update?
+  ensure
+    MercuryItem.reset_column_information
+  end
+
+  test "keeps a rejection stamped in the same microsecond as the import start" do
+    started_at = Time.zone.at(Time.current.to_i, 123_456_789, :nsec)
+    @item.update!(status: :requires_update, requires_update_at: started_at)
+    create_linked_account("acc_001")
+    @provider.stubs(:get_accounts).returns({ accounts: [ account_payload("acc_001", "Business Checking") ] })
+    Time.stubs(:current).returns(started_at)
+
+    assert run_import[:success]
+    assert @item.reload.requires_update?
+  end
+
   test "clears requires_update when the accounts snapshot failed to save" do
     @item.update!(status: :requires_update, requires_update_at: 1.hour.ago)
     create_linked_account("acc_001")
